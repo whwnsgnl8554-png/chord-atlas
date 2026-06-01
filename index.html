@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f5ecd9">
+<title>기타치는 힙찔이의 코드 도감</title>
+<meta name="description" content="기타치는 힙찔이 채널 시청자를 위한 기타 코드 운지 모음. 오픈 코드부터 하이프렛 바레까지, 한 곡 안의 모든 코드를 손가락 번호와 음 이름까지 한눈에.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  /* 다크가 기본. data-theme="light"면 라이트. */
+  :root {
+    --paper: #16120e;
+    --paper-deep: #0e0b07;
+    --ink: #f5ecd9;
+    --ink-soft: #c0b39a;
+    --muted: #786a52;
+    --accent: #f08a4a;
+    --accent-soft: #c95a2e;
+    --accent-glow: rgba(240, 138, 74, 0.35);
+    --wood: #5a3d20;
+    --shadow: rgba(0, 0, 0, 0.55);
+    --card: #221d15;
+    --card-elev: #2b2419;
+    --card-border: #3d352a;
+    --diagram-line: #d8c79a;
+    --diagram-dot: #f08a4a;
+    --diagram-dot-text: #16120e;
+    --diagram-mark: #c0b39a;
+    --diagram-grid-bg: #1a160f;
+    --diagram-marker: #6e5c3a;
+    --bg-glow-1: #2a1f12;
+    --bg-glow-2: #1d1610;
+    --btn-bg: #2b2419;
+    --btn-text: #f5ecd9;
+  }
+  [data-theme="light"] {
+    --paper: #f5ecd9;
+    --paper-deep: #ecdfbf;
+    --ink: #2a2118;
+    --ink-soft: #5b4a36;
+    --muted: #9a8a6e;
+    --accent: #c95a2e;
+    --accent-soft: #e9a777;
+    --accent-glow: rgba(201, 90, 46, 0.28);
+    --wood: #8b5a2b;
+    --shadow: rgba(67, 42, 14, 0.18);
+    --card: #fffaee;
+    --card-elev: #ffffff;
+    --card-border: #d8c79a;
+    --diagram-line: #3b2c18;
+    --diagram-dot: #2a2118;
+    --diagram-dot-text: #fffaee;
+    --diagram-mark: #5b4a36;
+    --diagram-grid-bg: transparent;
+    --diagram-marker: #bfae84;
+    --bg-glow-1: #faf3e0;
+    --bg-glow-2: #f0e1c2;
+    --btn-bg: #ffffff;
+    --btn-text: #2a2118;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: 'Noto Sans KR', system-ui, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(circle at 15% 0%, var(--bg-glow-1) 0%, transparent 45%),
+      radial-gradient(circle at 85% 100%, var(--bg-glow-2) 0%, transparent 50%),
+      var(--paper);
+    background-attachment: fixed;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.55;
+  }
+
+  /* ── 헤더 ─────────────────────────────────────────────── */
+  header {
+    padding: 22px 20px 14px;
+    text-align: center;
+    border-bottom: 1px solid var(--card-border);
+    background: linear-gradient(180deg, var(--paper-deep) 0%, transparent 100%);
+    position: relative;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 4px;
+  }
+  .pick {
+    width: 32px; height: 38px;
+    background: var(--accent);
+    border-radius: 6px 6px 50% 50% / 6px 6px 40% 40%;
+    transform: rotate(-12deg);
+    box-shadow: 0 0 18px var(--accent-glow), 2px 3px 0 var(--wood);
+    position: relative;
+  }
+  .pick::after {
+    content: '';
+    position: absolute;
+    inset: 6px 7px 12px 7px;
+    border: 1.5px solid rgba(255,255,255,0.55);
+    border-radius: 4px 4px 50% 50% / 4px 4px 40% 40%;
+  }
+  h1 {
+    font-family: 'Nanum Pen Script', 'Gaegu', cursive;
+    font-size: clamp(30px, 7vw, 44px);
+    margin: 0;
+    color: var(--ink);
+    letter-spacing: -0.5px;
+    transform: rotate(-1deg);
+  }
+  h1 .channel {
+    color: var(--accent);
+    text-shadow: 0 0 12px var(--accent-glow);
+  }
+  .tagline {
+    font-family: 'Gaegu', cursive;
+    font-size: 16px;
+    color: var(--ink-soft);
+    margin-top: 2px;
+  }
+  .theme-toggle {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--btn-bg);
+    border: 1.5px solid var(--card-border);
+    color: var(--btn-text);
+    font-size: 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    line-height: 1;
+  }
+  .theme-toggle:hover { transform: scale(1.06); box-shadow: 0 0 14px var(--accent-glow); }
+  .theme-toggle:active { transform: scale(0.96); }
+
+  /* 탭 nav */
+  .navtabs {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .navtabs a {
+    font-family: 'Gaegu', cursive;
+    font-weight: 700;
+    font-size: 16px;
+    text-decoration: none;
+    color: var(--ink-soft);
+    padding: 6px 14px;
+    border: 1.5px solid var(--card-border);
+    border-radius: 999px;
+    background: var(--btn-bg);
+    transition: all 0.12s ease;
+  }
+  .navtabs a:hover { color: var(--accent); border-color: var(--accent); }
+  .navtabs a.current {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+    box-shadow: 0 0 14px var(--accent-glow);
+  }
+
+  /* ── 컨트롤 ───────────────────────────────────────────── */
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 14px 14px 60px;
+  }
+  .controls {
+    background: var(--card);
+    border: 1.5px solid var(--card-border);
+    border-radius: 18px;
+    padding: 14px 14px 8px;
+    margin-top: 10px;
+    box-shadow: 0 8px 24px var(--shadow);
+    position: relative;
+  }
+  .row { padding: 6px 2px 10px; }
+  .row + .row { border-top: 1px dashed var(--card-border); padding-top: 12px; }
+  .row-title {
+    font-family: 'Gaegu', cursive;
+    font-weight: 700;
+    font-size: 19px;
+    color: var(--ink-soft);
+    margin: 0 0 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .row-title .step {
+    display: inline-block;
+    width: 22px; height: 22px;
+    line-height: 22px;
+    text-align: center;
+    background: var(--accent);
+    color: #fff;
+    border-radius: 50%;
+    font-size: 13px;
+    font-weight: 700;
+    transform: rotate(-3deg);
+  }
+  .row-title small {
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .btn {
+    background: var(--btn-bg);
+    border: 1.5px solid var(--card-border);
+    color: var(--btn-text);
+    padding: 6px 10px;
+    border-radius: 10px;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.12s ease;
+    min-width: 38px;
+    line-height: 1.2;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn:active { transform: translateY(1px); }
+  .btn.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+    box-shadow: 0 0 14px var(--accent-glow);
+  }
+  .btn.root-btn { font-weight: 700; min-width: 44px; font-size: 14px; letter-spacing: -0.2px; }
+  .btn.type-btn { font-weight: 500; font-size: 13px; padding: 6px 12px; }
+  .btn.type-btn.active { font-weight: 700; }
+  .btn.capo-btn { min-width: 44px; padding: 5px 8px; font-size: 13px; font-weight: 600; }
+
+  /* ── 결과 영역 ────────────────────────────────────────── */
+  .result-head {
+    margin: 22px 4px 12px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .chord-name {
+    font-family: 'Nanum Pen Script', 'Gaegu', cursive;
+    font-size: clamp(40px, 9vw, 64px);
+    color: var(--accent);
+    margin: 0;
+    line-height: 1;
+    transform: rotate(-1.5deg);
+    text-shadow: 0 0 24px var(--accent-glow);
+  }
+  .chord-name sub {
+    font-size: 0.45em;
+    color: var(--ink-soft);
+    vertical-align: baseline;
+    margin-left: 4px;
+  }
+  .chord-meta {
+    font-family: 'Noto Sans KR', sans-serif;
+    font-weight: 500;
+    font-size: 13px;
+    color: var(--muted);
+    text-align: right;
+    letter-spacing: -0.2px;
+  }
+  .capo-banner {
+    background: var(--card-elev);
+    border: 1px solid var(--accent-soft);
+    border-left: 4px solid var(--accent);
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin: 0 4px 14px;
+    font-family: 'Gaegu', cursive;
+    font-size: 16px;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 4px 12px var(--shadow);
+  }
+  .capo-banner[hidden] { display: none; }
+  .capo-banner b { color: var(--accent); font-weight: 700; }
+  .capo-banner .ico { font-size: 20px; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 14px;
+    padding: 0 2px;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 14px 10px 12px;
+    box-shadow: 0 6px 16px var(--shadow);
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+  }
+  .card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 28px var(--shadow), 0 0 0 1px var(--accent-glow);
+    border-color: var(--accent);
+  }
+  .card:active { transform: translateY(-1px); }
+  .card-save-hint {
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    pointer-events: none;
+    letter-spacing: -0.2px;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+  .card:hover .card-save-hint { color: var(--accent); }
+  .card-tag {
+    font-family: 'Noto Sans KR', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--accent);
+    text-align: center;
+    margin: 0 0 2px;
+    line-height: 1.2;
+    letter-spacing: -0.2px;
+  }
+  .card-fret {
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 11px;
+    color: var(--muted);
+    text-align: center;
+    margin-bottom: 2px;
+    min-height: 16px;
+    letter-spacing: -0.2px;
+  }
+  .card svg { display: block; margin: 0 auto; width: 100%; max-width: 150px; height: auto; }
+  .card-notes {
+    text-align: center;
+    margin-top: 6px;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--ink);
+    letter-spacing: 0.5px;
+  }
+
+  .empty {
+    background: var(--card);
+    border: 1.5px dashed var(--card-border);
+    border-radius: 14px;
+    padding: 30px 20px;
+    text-align: center;
+    color: var(--muted);
+    font-family: 'Gaegu', cursive;
+    font-size: 17px;
+  }
+
+  /* ── 저장 모달 ────────────────────────────────────────── */
+  .save-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .save-modal[hidden] { display: none; }
+  .save-modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(4px);
+  }
+  .save-modal-panel {
+    position: relative;
+    background: var(--card-elev);
+    border: 1px solid var(--card-border);
+    border-radius: 18px;
+    padding: 18px 16px 16px;
+    max-width: 380px;
+    width: 100%;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6), 0 0 0 1px var(--accent-glow);
+    text-align: center;
+    max-height: 92vh;
+    overflow-y: auto;
+  }
+  .save-modal-title {
+    font-family: 'Gaegu', cursive;
+    font-weight: 700;
+    color: var(--ink-soft);
+    margin: 0 0 10px;
+    font-size: 17px;
+  }
+  .save-modal-img-wrap {
+    background: var(--paper-deep);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 10px;
+    margin-bottom: 10px;
+  }
+  .save-modal-img-wrap img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto;
+    border-radius: 8px;
+  }
+  .save-modal-hint {
+    font-family: 'Gaegu', cursive;
+    font-size: 14px;
+    color: var(--muted);
+    margin: 2px 0 10px;
+    line-height: 1.4;
+  }
+  .save-modal-actions {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .save-modal-btn {
+    font-family: 'Noto Sans KR', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    padding: 10px 18px;
+    border: 1.5px solid var(--card-border);
+    border-radius: 999px;
+    background: var(--btn-bg);
+    color: var(--btn-text);
+    cursor: pointer;
+  }
+  .save-modal-btn.primary {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+    box-shadow: 0 0 16px var(--accent-glow);
+  }
+  .save-modal-btn:active { transform: translateY(1px); }
+
+  /* ── 푸터 ─────────────────────────────────────────────── */
+  footer {
+    margin-top: 40px;
+    padding: 18px 14px 26px;
+    text-align: center;
+    font-family: 'Gaegu', cursive;
+    color: var(--ink-soft);
+    border-top: 1px solid var(--card-border);
+    background: linear-gradient(0deg, var(--paper-deep) 0%, transparent 100%);
+  }
+  footer .youtube {
+    display: inline-block;
+    margin-top: 4px;
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 17px;
+  }
+  footer .youtube:hover { text-decoration: underline; }
+
+  /* ── 모바일 보강 ──────────────────────────────────────── */
+  @media (max-width: 480px) {
+    .grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .card { padding: 10px 6px 8px; }
+    .card svg { max-width: 100%; }
+    .row-title { font-size: 17px; }
+    .btn { font-size: 15px; padding: 6px 9px; }
+    .btn.type-btn { font-size: 13px; padding: 5px 10px; }
+    main { padding: 10px 10px 50px; }
+    .controls { padding: 12px 10px 6px; border-radius: 14px; }
+  }
+
+  @media (max-width: 360px) {
+    .grid { grid-template-columns: 1fr; }
+    .card svg { max-width: 200px; }
+  }
+
+  /* 좀 더 큰 화면에선 다이어그램 살짝 더 크게 */
+  @media (min-width: 900px) {
+    .grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+    .card svg { max-width: 180px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <button id="themeToggle" class="theme-toggle" type="button" aria-label="라이트/다크 모드 전환">🌙</button>
+  <div class="brand">
+    <div class="pick" aria-hidden="true"></div>
+    <h1><span class="channel">기타치는 힙찔이</span>의 코드 도감</h1>
+  </div>
+  <div class="tagline">영상에 나온 그 코드, 여기서 바로 잡아봐요 🎸</div>
+  <nav class="navtabs">
+    <a href="/" class="current">코드 도감</a>
+    <a href="/power">파워코드 운지표</a>
+  </nav>
+</header>
+
+<main>
+  <section class="controls" aria-label="코드 선택">
+    <div class="row">
+      <h3 class="row-title"><span class="step">1</span> 루트음 <small>(코드의 기준이 되는 음)</small></h3>
+      <div class="btn-row" id="rootRow"></div>
+    </div>
+    <div class="row">
+      <h3 class="row-title"><span class="step">2</span> 코드 종류</h3>
+      <div class="btn-row" id="typeRow"></div>
+    </div>
+    <div class="row">
+      <h3 class="row-title"><span class="step">3</span> 카포 <small>(없으면 0)</small></h3>
+      <div class="btn-row" id="capoRow"></div>
+    </div>
+  </section>
+
+  <div class="result-head">
+    <h2 class="chord-name" id="chordName">C</h2>
+    <div class="chord-meta" id="chordMeta">코드 운지 모음</div>
+  </div>
+
+  <div id="capoBanner" class="capo-banner" hidden></div>
+
+  <div id="chordGrid" class="grid"></div>
+</main>
+
+<footer>
+  유튜브에서 더 많은 영상 보러가기 →
+  <a class="youtube" href="https://www.youtube.com/@jj___hhwi" target="_blank" rel="noopener">@jj___hhwi · 기타치는 힙찔이</a>
+  <div style="margin-top:8px; font-size:14px; color:var(--muted);">© 기타치는 힙찔이의 코드 도감</div>
+</footer>
+
+<!-- 이미지 저장 모달 -->
+<div id="saveModal" class="save-modal" hidden aria-modal="true" role="dialog">
+  <div class="save-modal-backdrop" data-close></div>
+  <div class="save-modal-panel">
+    <p class="save-modal-title" id="saveModalTitle">코드 이미지 저장</p>
+    <div class="save-modal-img-wrap">
+      <img id="saveModalImg" alt="코드 다이어그램">
+    </div>
+    <p class="save-modal-hint">📱 이미지를 길게 눌러 저장 · 💻 우클릭 → 이미지 저장<br>또는 아래 버튼을 눌러 다운로드</p>
+    <div class="save-modal-actions">
+      <button id="saveModalDownload" class="save-modal-btn primary">📥 PNG로 저장</button>
+      <button id="saveModalClose" class="save-modal-btn" data-close>닫기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   기타치는힙찔 코드 도감 — 코어 로직
+   ============================================================ */
+
+/* ── 음 이름 & 튜닝 ──────────────────────────────────────── */
+const NOTE_SHARP = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const NOTE_FLAT  = ['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
+// 키의 분위기에 따라 #/♭ 표기 선택
+const PREFER_FLAT_KEYS = new Set([1, 3, 6, 8, 10]); // Db, Eb, Gb, Ab, Bb
+function noteName(idx, preferFlat) {
+  return preferFlat ? NOTE_FLAT[(idx % 12 + 12) % 12] : NOTE_SHARP[(idx % 12 + 12) % 12];
+}
+
+// 6번줄(저음 E) → 1번줄(고음 E) 순. 단, 다이어그램에서는 6번줄이 왼쪽.
+const TUNING = [4, 9, 2, 7, 11, 4]; // E A D G B E (반음 인덱스)
+
+/* ── 루트 / 코드 종류 ───────────────────────────────────── */
+const ROOTS = [
+  { idx: 0,  label: 'C' },
+  { idx: 1,  label: 'C#/Db' },
+  { idx: 2,  label: 'D' },
+  { idx: 3,  label: 'D#/Eb' },
+  { idx: 4,  label: 'E' },
+  { idx: 5,  label: 'F' },
+  { idx: 6,  label: 'F#/Gb' },
+  { idx: 7,  label: 'G' },
+  { idx: 8,  label: 'G#/Ab' },
+  { idx: 9,  label: 'A' },
+  { idx: 10, label: 'A#/Bb' },
+  { idx: 11, label: 'B' },
+];
+
+const CHORD_TYPES = [
+  { key:'major',  label:'Major',     symbol:'',      intervals:[0,4,7] },
+  { key:'minor',  label:'Minor',     symbol:'m',     intervals:[0,3,7] },
+  { key:'7',      label:'7',         symbol:'7',     intervals:[0,4,7,10] },
+  { key:'m7',     label:'m7',        symbol:'m7',    intervals:[0,3,7,10] },
+  { key:'maj7',   label:'Maj7',      symbol:'maj7',  intervals:[0,4,7,11] },
+  { key:'6',      label:'6',         symbol:'6',     intervals:[0,4,7,9] },
+  { key:'m6',     label:'m6',        symbol:'m6',    intervals:[0,3,7,9] },
+  { key:'sus2',   label:'sus2',      symbol:'sus2',  intervals:[0,2,7] },
+  { key:'sus4',   label:'sus4',      symbol:'sus4',  intervals:[0,5,7] },
+  { key:'7sus4',  label:'7sus4',     symbol:'7sus4', intervals:[0,5,7,10] },
+  { key:'9',      label:'9',         symbol:'9',     intervals:[0,4,7,10,2] },
+  { key:'maj9',   label:'Maj9',      symbol:'maj9',  intervals:[0,4,7,11,2] },
+  { key:'m9',     label:'m9',        symbol:'m9',    intervals:[0,3,7,10,2] },
+  { key:'add9',   label:'add9',      symbol:'add9',  intervals:[0,4,7,2] },
+  { key:'dim',    label:'dim',       symbol:'dim',   intervals:[0,3,6] },
+  { key:'dim7',   label:'dim7',      symbol:'dim7',  intervals:[0,3,6,9] },
+  { key:'m7b5',   label:'m7b5',      symbol:'m7b5',  intervals:[0,3,6,10] },
+  { key:'aug',    label:'aug',       symbol:'aug',   intervals:[0,4,8] },
+  { key:'5',      label:'5 (파워)',   symbol:'5',     intervals:[0,7] },
+];
+
+/* ── 무브어블 셰이프 정의 ────────────────────────────────
+   pattern: 6번줄→1번줄 순서, -1=뮤트, 0=베이스 프렛(또는 오픈),
+            그 외=베이스 프렛으로부터의 상대 프렛
+   fingers: 'B'=바레, 'x'=뮤트, '0'=오픈, 그 외=손가락 번호
+   rootPitch: shift=0 일 때 이 셰이프가 만들어내는 코드의 루트
+   barre: 있다면 {from, to} (둘 다 줄 인덱스, 0=6번줄)
+   openOnly: true면 shift=0(=루트 일치)일 때만 사용
+   ─────────────────────────────────────────────────────── */
+/* 데이터 규약:
+   - pattern[s] = -1 이면 해당 줄 뮤트. 그 외는 "기준 프렛(=pattern[barre.from])"으로부터의 상대 프렛.
+   - shift 를 더해 실제 운지 프렛을 만든다.
+   - barre 가 있다면 바레 프렛 = pattern[barre.from] + shift. 그 값이 0 이면 오픈 상태이므로 바레 미표시.
+   - barre.from~barre.to 는 줄 인덱스 (0=6번줄). 풀바레/파셜바레 모두 같은 형식.
+   - openOnly:true 면 루트가 정확히 일치할 때만 사용(특별한 오픈 보이싱). */
+const SHAPES = {
+  major: [
+    { name:'E형',  pattern:[0,2,2,1,0,0],   fingers:['B','3','4','2','B','B'], rootPitch:4, barre:{from:0,to:5} },
+    { name:'A형',  pattern:[-1,0,2,2,2,0],  fingers:['x','B','2','3','4','B'], rootPitch:9, barre:{from:1,to:5} },
+    { name:'D형',  pattern:[-1,-1,0,2,3,2], fingers:['x','x','1','3','4','2'], rootPitch:2, barre:null },
+    { name:'C형',  pattern:[-1,3,2,0,1,0],  fingers:['x','3','2','0','1','0'], rootPitch:0, barre:null, openOnly:true },
+    { name:'G형',  pattern:[3,2,0,0,0,3],   fingers:['2','1','0','0','0','3'], rootPitch:7, barre:null, openOnly:true },
+  ],
+  minor: [
+    { name:'Em형', pattern:[0,2,2,0,0,0],   fingers:['B','3','4','B','B','B'], rootPitch:4, barre:{from:0,to:5} },
+    { name:'Am형', pattern:[-1,0,2,2,1,0],  fingers:['x','B','3','4','2','B'], rootPitch:9, barre:{from:1,to:5} },
+    { name:'Dm형', pattern:[-1,-1,0,2,3,1], fingers:['x','x','0','3','4','2'], rootPitch:2, barre:null, openOnly:true },
+  ],
+  '7': [
+    { name:'E7형', pattern:[0,2,0,1,0,0],   fingers:['B','3','B','2','B','B'], rootPitch:4, barre:{from:0,to:5} },
+    { name:'A7형', pattern:[-1,0,2,0,2,0],  fingers:['x','B','3','B','4','B'], rootPitch:9, barre:{from:1,to:5} },
+    { name:'D7형', pattern:[-1,-1,0,2,1,2], fingers:['x','x','0','3','1','2'], rootPitch:2, barre:null, openOnly:true },
+    { name:'C7형', pattern:[-1,3,2,3,1,0],  fingers:['x','3','2','4','1','0'], rootPitch:0, barre:null, openOnly:true },
+    { name:'G7형', pattern:[3,2,0,0,0,1],   fingers:['3','2','0','0','0','1'], rootPitch:7, barre:null, openOnly:true },
+  ],
+  m7: [
+    { name:'Em7형', pattern:[0,2,0,0,0,0],   fingers:['B','3','B','B','B','B'], rootPitch:4, barre:{from:0,to:5} },
+    { name:'Am7형', pattern:[-1,0,2,0,1,0],  fingers:['x','B','3','B','2','B'], rootPitch:9, barre:{from:1,to:5} },
+    { name:'Dm7형', pattern:[-1,-1,0,2,1,1], fingers:['x','x','0','3','1','1'], rootPitch:2, barre:{from:4,to:5}, openOnly:true },
+  ],
+  maj7: [
+    { name:'Emaj7형', pattern:[0,2,1,1,0,0],   fingers:['B','3','1','2','B','B'], rootPitch:4, barre:{from:0,to:5} },
+    { name:'Amaj7형', pattern:[-1,0,2,1,2,0],  fingers:['x','B','3','1','4','B'], rootPitch:9, barre:{from:1,to:5} },
+    { name:'Dmaj7형', pattern:[-1,-1,0,2,2,2], fingers:['x','x','0','1','1','1'], rootPitch:2, barre:{from:3,to:5}, openOnly:true },
+    { name:'Cmaj7형', pattern:[-1,3,2,0,0,0],  fingers:['x','3','2','0','0','0'], rootPitch:0, barre:null, openOnly:true },
+    { name:'Gmaj7형', pattern:[3,2,0,0,0,2],   fingers:['3','1','0','0','0','2'], rootPitch:7, barre:null, openOnly:true },
+  ],
+  '6': [
+    { name:'E6형', pattern:[0,2,2,1,2,0],   fingers:['B','3','4','2','B','B'], rootPitch:4, barre:{from:0,to:5} },
+    { name:'A6형', pattern:[-1,0,2,2,2,2],  fingers:['x','B','2','3','4','B'], rootPitch:9, barre:{from:1,to:5} },
+    { name:'D6형', pattern:[-1,-1,0,2,0,2], fingers:['x','x','0','2','0','3'], rootPitch:2, barre:null, openOnly:true },
+  ],
+  m6: [
+    { name:'Em6형', pattern:[0,2,2,0,2,0],   fingers:['B','3','4','B','2','B'], rootPitch:4, barre:{from:0,to:5} },
+    { name:'Am6형', pattern:[-1,0,2,2,1,2],  fingers:['x','B','2','3','1','4'], rootPitch:9, barre:{from:1,to:5} },
+    { name:'Dm6형', pattern:[-1,-1,0,2,0,1], fingers:['x','x','0','3','0','1'], rootPitch:2, barre:null, openOnly:true },
+  ],
+  sus2: [
+    { name:'A형 sus2', pattern:[-1,0,2,2,0,0],  fingers:['x','B','2','3','B','B'], rootPitch:9, barre:{from:1,to:5} },
+    { name:'D형 sus2', pattern:[-1,-1,0,2,3,0], fingers:['x','x','0','1','3','0'], rootPitch:2, barre:null, openOnly:true },
+    { name:'E형 sus2', pattern:[0,2,4,4,0,0],   fingers:['B','1','3','4','B','B'], rootPitch:4, barre:{from:0,to:5} },
+  ],
+  sus4: [
+    { name:'Esus4형', pattern:[0,2,2,2,0,0],   fingers:['B','2','3','4','B','B'], rootPitch:4, barre:{from:0,to:5} },
+    { name:'Asus4형', pattern:[-1,0,2,2,3,0],  fingers:['x','B','2','3','4','B'], rootPitch:9, barre:{from:1,to:5} },
+    { name:'Dsus4형', pattern:[-1,-1,0,2,3,3], fingers:['x','x','0','1','3','4'], rootPitch:2, barre:null, openOnly:true },
+  ],
+  '7sus4': [
+    { name:'E7sus4형', pattern:[0,2,0,2,0,0],   fingers:['B','3','B','4','B','B'], rootPitch:4, barre:{from:0,to:5} },
+    { name:'A7sus4형', pattern:[-1,0,2,0,3,0],  fingers:['x','B','2','B','3','B'], rootPitch:9, barre:{from:1,to:5} },
+    { name:'D7sus4형', pattern:[-1,-1,0,2,1,3], fingers:['x','x','0','3','1','4'], rootPitch:2, barre:null, openOnly:true },
+  ],
+  '9': [
+    { name:'E9형', pattern:[0,2,0,1,3,2],   fingers:['B','3','B','1','4','2'], rootPitch:4, barre:{from:0,to:5} },
+    { name:'A9형', pattern:[-1,0,2,4,2,3],  fingers:['x','B','2','4','3','B'], rootPitch:9, barre:{from:1,to:5} },
+  ],
+  maj9: [
+    { name:'Amaj9형', pattern:[-1,0,2,1,2,2], fingers:['x','B','3','1','4','B'], rootPitch:9, barre:{from:1,to:5} },
+    { name:'Cmaj9형', pattern:[-1,3,2,0,3,0], fingers:['x','3','2','0','4','0'], rootPitch:0, barre:null, openOnly:true },
+    { name:'Gmaj9형', pattern:[3,0,0,0,0,2],  fingers:['2','0','0','0','0','1'], rootPitch:7, barre:null, openOnly:true },
+  ],
+  m9: [
+    { name:'Em9형', pattern:[0,2,0,0,3,2],  fingers:['B','3','B','B','4','2'], rootPitch:4, barre:{from:0,to:5} },
+    { name:'Am9형', pattern:[-1,0,2,0,1,2], fingers:['x','B','3','B','2','4'], rootPitch:9, barre:{from:1,to:5} },
+  ],
+  add9: [
+    { name:'Aadd9형', pattern:[-1,0,2,4,2,0], fingers:['x','B','1','4','2','B'], rootPitch:9, barre:{from:1,to:5} },
+    { name:'Dadd9형', pattern:[-1,-1,0,2,3,0], fingers:['x','x','0','1','3','0'], rootPitch:2, barre:null, openOnly:true },
+    { name:'Cadd9형', pattern:[-1,3,2,0,3,0], fingers:['x','3','2','0','4','0'], rootPitch:0, barre:null, openOnly:true },
+    { name:'Gadd9형', pattern:[3,0,0,0,3,3], fingers:['2','0','0','0','3','4'], rootPitch:7, barre:null, openOnly:true },
+  ],
+  dim: [
+    { name:'Adim형', pattern:[-1,0,1,2,1,-1], fingers:['x','1','2','4','3','x'], rootPitch:9, barre:null },
+    { name:'Ddim형', pattern:[-1,-1,0,1,3,1], fingers:['x','x','0','1','3','2'], rootPitch:2, barre:null, openOnly:true },
+  ],
+  dim7: [
+    { name:'Adim7형', pattern:[-1,0,1,2,1,2], fingers:['x','1','2','4','3','B'], rootPitch:9, barre:{from:4,to:5} },
+    { name:'Ddim7형', pattern:[-1,-1,0,1,0,1], fingers:['x','x','0','2','0','3'], rootPitch:2, barre:null, openOnly:true },
+    { name:'Edim7형', pattern:[0,1,2,0,2,0], fingers:['1','2','4','B','3','B'], rootPitch:4, barre:null },
+  ],
+  m7b5: [
+    { name:'Am7b5형', pattern:[-1,0,1,0,1,-1], fingers:['x','1','2','B','3','x'], rootPitch:9, barre:{from:1,to:5} },
+    { name:'Dm7b5형', pattern:[-1,-1,0,1,1,1], fingers:['x','x','0','1','1','1'], rootPitch:2, barre:{from:3,to:5}, openOnly:true },
+  ],
+  aug: [
+    { name:'E+형', pattern:[0,3,2,1,1,0],   fingers:['B','4','3','1','2','B'], rootPitch:4, barre:{from:0,to:5} },
+    { name:'A+형', pattern:[-1,0,3,2,2,1],  fingers:['x','B','4','2','3','1'], rootPitch:9, barre:null },
+    { name:'D+형', pattern:[-1,-1,0,3,3,2], fingers:['x','x','0','3','4','2'], rootPitch:2, barre:null, openOnly:true },
+  ],
+  '5': [
+    { name:'E5 파워', pattern:[0,2,2,-1,-1,-1], fingers:['B','3','4','x','x','x'], rootPitch:4, barre:{from:0,to:2} },
+    { name:'A5 파워', pattern:[-1,0,2,2,-1,-1], fingers:['x','1','3','4','x','x'], rootPitch:9, barre:null },
+    { name:'D5 파워', pattern:[-1,-1,0,2,3,-1], fingers:['x','x','1','3','4','x'], rootPitch:2, barre:null },
+  ],
+};
+
+/* ── 한 셰이프 적용 ──────────────────────────────────────── */
+function applyShape(shape, shift) {
+  if (shift < 0) shift += 12;
+
+  // openOnly인데 shift > 0이면 사용 안 함 (이 셰이프는 본래 자리에서만 의미 있음)
+  if (shape.openOnly && shift !== 0) return null;
+
+  const frets = shape.pattern.map(p => p === -1 ? -1 : p + shift);
+
+  const maxF = Math.max(...frets);
+  if (maxF > 17) return null;
+
+  const fretted = frets.filter(f => f > 0);
+  const minF = fretted.length ? Math.min(...fretted) : 0;
+
+  // 바레 프렛 = pattern[barre.from] + shift. 0이면 오픈 상태라 바레 미표시.
+  let barre = null;
+  if (shape.barre) {
+    const refPattern = shape.pattern[shape.barre.from];
+    if (refPattern >= 0) {
+      const barreFret = refPattern + shift;
+      if (barreFret > 0) {
+        barre = { fret: barreFret, from: shape.barre.from, to: shape.barre.to };
+      }
+    }
+  }
+
+  // 시작 프렛: 4프렛 이상에 다 몰려 있고 오픈/뮤트가 없으면 그쪽 자리로 줌인
+  let startFret = 1;
+  if (minF >= 4 && !frets.includes(0)) {
+    startFret = minF;
+  }
+
+  // shift = 0이면 본래 자리(오픈/저음역)이라 "오픈"으로 표기
+  const displayName = (shift === 0) ? `${shape.name} · 오픈` : shape.name;
+
+  return {
+    name: displayName,
+    frets,
+    fingers: [...shape.fingers],
+    barre,
+    startFret,
+    shift,
+  };
+}
+
+/* ── 코드 → 운지 리스트 생성 ────────────────────────────── */
+function generateVoicings(rootIdx, typeKey) {
+  const shapes = SHAPES[typeKey];
+  if (!shapes) return [];
+
+  const out = [];
+  const seen = new Set();
+
+  for (const shape of shapes) {
+    const shift = ((rootIdx - shape.rootPitch) % 12 + 12) % 12;
+    const v = applyShape(shape, shift);
+    if (v) {
+      const key = v.frets.join(',');
+      if (!seen.has(key)) { seen.add(key); out.push(v); }
+    }
+
+    // 한 옥타브 위 변형 (movable 한정). 운지가 너무 적으면 추가 안 함.
+    if (!shape.openOnly && shift <= 4) {
+      const v2 = applyShape(shape, shift + 12);
+      if (v2) {
+        const key = v2.frets.join(',');
+        if (!seen.has(key) && Math.max(...v2.frets) <= 15) {
+          seen.add(key);
+          v2.name = shape.name + ' · 하이';
+          out.push(v2);
+        }
+      }
+    }
+  }
+
+  // 보통 사용 순서: shift 작은 것 우선 (오픈/저음역 먼저)
+  out.sort((a, b) => {
+    const aMin = Math.min(...a.frets.filter(f => f >= 0));
+    const bMin = Math.min(...b.frets.filter(f => f >= 0));
+    return aMin - bMin;
+  });
+
+  // 최대 7개
+  return out.slice(0, 7);
+}
+
+/* ── 코드 표기 ────────────────────────────────────────────── */
+function chordSymbol(rootIdx, type) {
+  const preferFlat = PREFER_FLAT_KEYS.has(rootIdx);
+  return noteName(rootIdx, preferFlat) + type.symbol;
+}
+
+function fretNoteAt(stringIdx, fret) {
+  // 다이어그램상 stringIdx 0=6번줄(저음E). TUNING도 6→1 순서.
+  if (fret < 0) return '';
+  return NOTE_SHARP[(TUNING[stringIdx] + fret) % 12];
+}
+
+/* ── 현재 테마 색 (CSS 변수 → JS) ───────────────────────── */
+function themeColors() {
+  const cs = getComputedStyle(document.documentElement);
+  const v = name => cs.getPropertyValue(name).trim();
+  return {
+    line:     v('--diagram-line')     || '#3b2c18',
+    dot:      v('--diagram-dot')      || '#2a2118',
+    dotText:  v('--diagram-dot-text') || '#fffaee',
+    mark:     v('--diagram-mark')     || '#5b4a36',
+    marker:   v('--diagram-marker')   || '#bfae84',
+    accent:   v('--accent')           || '#c95a2e',
+    ink:      v('--ink')              || '#2a2118',
+    inkSoft:  v('--ink-soft')         || '#5b4a36',
+    muted:    v('--muted')            || '#9a8a6e',
+    paper:    v('--paper')            || '#f5ecd9',
+    paperDeep:v('--paper-deep')       || '#ecdfbf',
+    card:     v('--card')             || '#fffaee',
+  };
+}
+
+/* ── SVG 코드 다이어그램 ─────────────────────────────────── */
+function renderDiagram(voicing) {
+  const t = themeColors();
+  const W = 130, H = 175;
+  const padTop = 24, padLeft = 18, padRight = 32;
+  const gridW = W - padLeft - padRight;
+  const stringGap = gridW / 5;
+  const fretH = 22;
+  const visibleFrets = 5;
+  const gridH = visibleFrets * fretH;
+  const gridTop = padTop;
+  const gridBottom = gridTop + gridH;
+
+  const startFret = voicing.startFret || 1;
+  const xOf = s => padLeft + s * stringGap;
+  const yOfFret = f => gridTop + (f - startFret + 1) * fretH - fretH/2;
+
+  let svg = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img">`;
+
+  // 줄
+  for (let s = 0; s < 6; s++) {
+    const x = xOf(s);
+    svg += `<line x1="${x}" y1="${gridTop}" x2="${x}" y2="${gridBottom}" stroke="${t.line}" stroke-width="1.4" stroke-linecap="round"/>`;
+  }
+
+  // 프렛
+  for (let f = 0; f <= visibleFrets; f++) {
+    const y = gridTop + f * fretH;
+    const isNut = (startFret === 1 && f === 0);
+    const w = isNut ? 4 : 1.4;
+    svg += `<line x1="${padLeft}" y1="${y}" x2="${padLeft+gridW}" y2="${y}" stroke="${t.line}" stroke-width="${w}" stroke-linecap="square"/>`;
+  }
+
+  // 시작 프렛 라벨
+  if (startFret > 1) {
+    const y = gridTop + fretH/2 + 4;
+    svg += `<text x="${padLeft+gridW+6}" y="${y}" font-family="'Noto Sans KR', sans-serif" font-size="13" fill="${t.accent}" font-weight="700">${startFret}fr</text>`;
+  }
+
+  // O / X
+  for (let s = 0; s < 6; s++) {
+    const x = xOf(s);
+    const fret = voicing.frets[s];
+    const y = gridTop - 9;
+    if (fret === -1) {
+      const sz = 5;
+      svg += `<line x1="${x-sz}" y1="${y-sz}" x2="${x+sz}" y2="${y+sz}" stroke="${t.mark}" stroke-width="2" stroke-linecap="round"/>`;
+      svg += `<line x1="${x-sz}" y1="${y+sz}" x2="${x+sz}" y2="${y-sz}" stroke="${t.mark}" stroke-width="2" stroke-linecap="round"/>`;
+    } else if (fret === 0) {
+      svg += `<circle cx="${x}" cy="${y}" r="5" fill="none" stroke="${t.mark}" stroke-width="1.7"/>`;
+    }
+  }
+
+  // 지판 마커
+  const dotFrets = [3,5,7,9,12,15,17];
+  for (let i = 0; i < visibleFrets; i++) {
+    const realFret = startFret + i;
+    if (dotFrets.includes(realFret)) {
+      const y = gridTop + i * fretH + fretH/2;
+      const x = padLeft + gridW/2;
+      if (realFret === 12) {
+        svg += `<circle cx="${x - stringGap}" cy="${y}" r="2.2" fill="${t.marker}" opacity="0.65"/>`;
+        svg += `<circle cx="${x + stringGap}" cy="${y}" r="2.2" fill="${t.marker}" opacity="0.65"/>`;
+      } else {
+        svg += `<circle cx="${x}" cy="${y}" r="2.6" fill="${t.marker}" opacity="0.65"/>`;
+      }
+    }
+  }
+
+  // 바레
+  if (voicing.barre) {
+    const b = voicing.barre;
+    const x1 = xOf(b.from);
+    const x2 = xOf(b.to);
+    const y = yOfFret(b.fret);
+    svg += `<rect x="${x1-8}" y="${y-8}" width="${x2-x1+16}" height="16" rx="8" ry="8" fill="${t.accent}"/>`;
+  }
+
+  // 손가락 점
+  for (let s = 0; s < 6; s++) {
+    const fret = voicing.frets[s];
+    if (fret <= 0) continue;
+    if (voicing.barre && fret === voicing.barre.fret &&
+        s >= voicing.barre.from && s <= voicing.barre.to) continue;
+    const x = xOf(s);
+    const y = yOfFret(fret);
+    const finger = voicing.fingers[s];
+    svg += `<circle cx="${x}" cy="${y}" r="8.5" fill="${t.dot}" stroke="${t.card}" stroke-width="1.4"/>`;
+    if (finger && finger !== 'x' && finger !== 'B' && finger !== '0') {
+      svg += `<text x="${x}" y="${y+4}" text-anchor="middle" font-family="'Noto Sans KR', sans-serif" font-size="12" fill="${t.dotText}" font-weight="800">${finger}</text>`;
+    }
+  }
+
+  // 줄 아래 음 이름
+  for (let s = 0; s < 6; s++) {
+    const fret = voicing.frets[s];
+    const x = xOf(s);
+    const y = gridBottom + 19;
+    if (fret === -1) {
+      svg += `<text x="${x}" y="${y}" text-anchor="middle" font-family="'Noto Sans KR', sans-serif" font-size="11" fill="${t.muted}">·</text>`;
+    } else {
+      svg += `<text x="${x}" y="${y}" text-anchor="middle" font-family="'Noto Sans KR', sans-serif" font-size="11" fill="${t.ink}" font-weight="700">${fretNoteAt(s, fret)}</text>`;
+    }
+  }
+
+  svg += `</svg>`;
+  return svg;
+}
+
+/* ── 카드 한 개 ──────────────────────────────────────────── */
+function renderCard(voicing, idx) {
+  const startFretLabel = (voicing.startFret > 1)
+    ? `${voicing.startFret}~${voicing.startFret+4} 프렛`
+    : '오픈 ~ 5프렛';
+
+  const usedNotes = voicing.frets
+    .map((f, s) => f === -1 ? null : fretNoteAt(s, f))
+    .filter(Boolean);
+  const uniqueNotes = [...new Set(usedNotes)];
+
+  return `
+    <div class="card" data-idx="${idx}" role="button" tabindex="0" aria-label="이 운지 이미지로 저장">
+      <div class="card-save-hint">💾 탭 저장</div>
+      <div class="card-tag">${voicing.name}</div>
+      <div class="card-fret">${startFretLabel}</div>
+      ${renderDiagram(voicing)}
+      <div class="card-notes">${uniqueNotes.join(' · ')}</div>
+    </div>
+  `;
+}
+
+/* ── 상태 ────────────────────────────────────────────────── */
+const state = {
+  rootIdx: 0,
+  typeKey: 'major',
+  capo: 0,
+};
+
+/* ── URL 파라미터 ────────────────────────────────────────── */
+function readUrl() {
+  const u = new URL(location.href);
+  const r = u.searchParams.get('root');
+  const t = u.searchParams.get('type');
+  const c = u.searchParams.get('capo');
+  if (r !== null) {
+    const ri = parseInt(r, 10);
+    if (!isNaN(ri) && ri >= 0 && ri < 12) state.rootIdx = ri;
+  }
+  if (t && CHORD_TYPES.some(x => x.key === t)) state.typeKey = t;
+  if (c !== null) {
+    const ci = parseInt(c, 10);
+    if (!isNaN(ci) && ci >= 0 && ci <= 7) state.capo = ci;
+  }
+}
+function writeUrl() {
+  const u = new URL(location.href);
+  u.searchParams.set('root', state.rootIdx);
+  u.searchParams.set('type', state.typeKey);
+  u.searchParams.set('capo', state.capo);
+  history.replaceState(null, '', u.toString());
+}
+
+/* ── UI 렌더 ────────────────────────────────────────────── */
+function renderControls() {
+  const rootRow = document.getElementById('rootRow');
+  rootRow.innerHTML = ROOTS.map(r =>
+    `<button class="btn root-btn ${r.idx === state.rootIdx ? 'active' : ''}" data-root="${r.idx}">${r.label}</button>`
+  ).join('');
+
+  const typeRow = document.getElementById('typeRow');
+  typeRow.innerHTML = CHORD_TYPES.map(t =>
+    `<button class="btn type-btn ${t.key === state.typeKey ? 'active' : ''}" data-type="${t.key}">${t.label}</button>`
+  ).join('');
+
+  const capoRow = document.getElementById('capoRow');
+  capoRow.innerHTML = [0,1,2,3,4,5,6,7].map(c =>
+    `<button class="btn capo-btn ${c === state.capo ? 'active' : ''}" data-capo="${c}">${c === 0 ? '없음' : c + '프렛'}</button>`
+  ).join('');
+
+  rootRow.querySelectorAll('.root-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.rootIdx = parseInt(btn.dataset.root, 10);
+      writeUrl(); renderAll();
+    });
+  });
+  typeRow.querySelectorAll('.type-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.typeKey = btn.dataset.type;
+      writeUrl(); renderAll();
+    });
+  });
+  capoRow.querySelectorAll('.capo-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.capo = parseInt(btn.dataset.capo, 10);
+      writeUrl(); renderAll();
+    });
+  });
+}
+
+function renderResult() {
+  const type = CHORD_TYPES.find(t => t.key === state.typeKey);
+  const targetSymbol = chordSymbol(state.rootIdx, type);
+
+  // 카포가 있으면 실제 잡는 코드는 (rootIdx - capo)
+  const shapeRootIdx = ((state.rootIdx - state.capo) % 12 + 12) % 12;
+  const shapeSymbol = chordSymbol(shapeRootIdx, type);
+
+  // 헤더 표기
+  document.getElementById('chordName').innerHTML = targetSymbol;
+  const numShapes = generateVoicings(shapeRootIdx, state.typeKey).length;
+  document.getElementById('chordMeta').textContent = `${numShapes}가지 운지`;
+
+  // 카포 배너
+  const banner = document.getElementById('capoBanner');
+  if (state.capo > 0) {
+    banner.hidden = false;
+    banner.innerHTML = `<span class="ico">🎸</span> <span>카포 <b>${state.capo}프렛</b>에서 <b>${shapeSymbol}</b> 모양으로 잡으면 → <b>${targetSymbol}</b> 코드 소리가 나요.</span>`;
+  } else {
+    banner.hidden = true;
+  }
+
+  // 운지 카드
+  const grid = document.getElementById('chordGrid');
+  const voicings = generateVoicings(shapeRootIdx, state.typeKey);
+  if (!voicings.length) {
+    grid.innerHTML = `<div class="empty" style="grid-column:1/-1;">이 조합은 아직 운지 데이터가 준비되지 않았어요. 다른 코드 종류를 골라봐요!</div>`;
+    return;
+  }
+  grid.innerHTML = voicings.map((v, i) => renderCard(v, i)).join('');
+  currentVoicings = voicings;
+  currentChordSymbol = targetSymbol;
+  currentShapeChordSymbol = shapeSymbol;
+}
+
+/* ── 카드 → 이미지 ─────────────────────────────────────── */
+let currentVoicings = [];
+let currentChordSymbol = '';
+let currentShapeChordSymbol = '';
+
+function renderCardImage(voicing, displayChord, shapeChord, capoFret) {
+  const t = themeColors();
+  const W = 340, H = 460;
+  const scale = 2;
+  const canvas = document.createElement('canvas');
+  canvas.width = W * scale;
+  canvas.height = H * scale;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(scale, scale);
+
+  // 배경 (현재 테마 카드 색)
+  ctx.fillStyle = t.card;
+  ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = t.line;
+  ctx.globalAlpha = 0.35;
+  ctx.lineWidth = 2;
+  ctx.strokeRect(6, 6, W - 12, H - 12);
+  ctx.globalAlpha = 1;
+
+  // 코드 이름
+  ctx.fillStyle = t.accent;
+  ctx.font = 'bold 56px "Nanum Pen Script", "Gaegu", cursive, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillText(displayChord, W / 2, 72);
+
+  // 카포 효과
+  let subY = 102;
+  if (capoFret > 0 && shapeChord && shapeChord !== displayChord) {
+    ctx.fillStyle = t.muted;
+    ctx.font = '16px "Noto Sans KR", sans-serif';
+    ctx.fillText(`카포 ${capoFret}프렛 · ${shapeChord} 모양`, W / 2, subY);
+    subY += 22;
+  }
+
+  // 셰이프명
+  ctx.fillStyle = t.ink;
+  ctx.font = 'bold 18px "Noto Sans KR", sans-serif';
+  ctx.fillText(voicing.name, W / 2, subY);
+
+  // 프렛 위치
+  const startFretLabel = (voicing.startFret > 1)
+    ? `${voicing.startFret}~${voicing.startFret + 4} 프렛`
+    : '오픈 ~ 5프렛';
+  ctx.fillStyle = t.muted;
+  ctx.font = '13px "Noto Sans KR", sans-serif';
+  ctx.fillText(startFretLabel, W / 2, subY + 20);
+
+  // 다이어그램
+  drawDiagramOnCanvas(ctx, W / 2 - 85, subY + 36, 170, 240, voicing, t);
+
+  // 음 구성
+  const usedNotes = voicing.frets
+    .map((f, s) => f === -1 ? null : fretNoteAt(s, f))
+    .filter(Boolean);
+  const uniqueNotes = [...new Set(usedNotes)];
+  ctx.fillStyle = t.ink;
+  ctx.font = 'bold 17px "Noto Sans KR", sans-serif';
+  ctx.fillText(uniqueNotes.join(' · '), W / 2, H - 56);
+
+  // 워터마크
+  ctx.fillStyle = t.accent;
+  ctx.font = 'bold 14px "Gaegu", cursive, sans-serif';
+  ctx.fillText('🎸 기타치는 힙찔이의 코드 도감', W / 2, H - 30);
+  ctx.font = '12px "Noto Sans KR", sans-serif';
+  ctx.fillStyle = t.muted;
+  ctx.fillText('youtube.com/@jj___hhwi', W / 2, H - 14);
+
+  return canvas;
+}
+
+function drawDiagramOnCanvas(ctx, x, y, w, h, voicing, t) {
+  if (!t) t = themeColors();
+  const { frets, fingers, barre, startFret } = voicing;
+  const padTop = 24, padLeft = 22, padRight = 38;
+  const gridW = w - padLeft - padRight;
+  const stringGap = gridW / 5;
+  const fretH = (h - padTop - 28) / 5;
+  const gridH = fretH * 5;
+  const gridTop = y + padTop;
+  const gridBottom = gridTop + gridH;
+
+  const xOf = s => x + padLeft + s * stringGap;
+  const yOfFret = f => gridTop + (f - startFret + 1) * fretH - fretH / 2;
+
+  // 줄
+  ctx.strokeStyle = t.line;
+  ctx.lineCap = 'round';
+  for (let s = 0; s < 6; s++) {
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(xOf(s), gridTop);
+    ctx.lineTo(xOf(s), gridBottom);
+    ctx.stroke();
+  }
+
+  // 프렛
+  for (let f = 0; f <= 5; f++) {
+    const fy = gridTop + f * fretH;
+    const isNut = (startFret === 1 && f === 0);
+    ctx.lineWidth = isNut ? 5.5 : 1.6;
+    ctx.beginPath();
+    ctx.moveTo(x + padLeft, fy);
+    ctx.lineTo(x + padLeft + gridW, fy);
+    ctx.stroke();
+  }
+
+  // 시작 프렛 라벨
+  if (startFret > 1) {
+    ctx.fillStyle = t.accent;
+    ctx.font = 'bold 16px "Noto Sans KR", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(startFret + 'fr', x + padLeft + gridW + 8, gridTop + fretH / 2 + 6);
+  }
+
+  // 지판 마커
+  for (let i = 0; i < 5; i++) {
+    const r = startFret + i;
+    if ([3, 5, 7, 9, 12, 15].includes(r)) {
+      const cy = gridTop + i * fretH + fretH / 2;
+      const cx = x + padLeft + gridW / 2;
+      ctx.fillStyle = t.marker;
+      ctx.globalAlpha = 0.6;
+      if (r === 12) {
+        ctx.beginPath(); ctx.arc(cx - stringGap, cy, 3, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(cx + stringGap, cy, 3, 0, Math.PI * 2); ctx.fill();
+      } else {
+        ctx.beginPath(); ctx.arc(cx, cy, 3.5, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  // O / X
+  ctx.textAlign = 'center';
+  for (let s = 0; s < 6; s++) {
+    const fret = frets[s];
+    const sx = xOf(s);
+    const my = gridTop - 12;
+    if (fret === -1) {
+      const sz = 6;
+      ctx.strokeStyle = t.mark;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(sx - sz, my - sz); ctx.lineTo(sx + sz, my + sz);
+      ctx.moveTo(sx - sz, my + sz); ctx.lineTo(sx + sz, my - sz);
+      ctx.stroke();
+    } else if (fret === 0) {
+      ctx.strokeStyle = t.mark;
+      ctx.lineWidth = 1.9;
+      ctx.beginPath(); ctx.arc(sx, my, 6, 0, Math.PI * 2); ctx.stroke();
+    }
+  }
+
+  // 바레
+  if (barre) {
+    const bx1 = xOf(barre.from), bx2 = xOf(barre.to), by = yOfFret(barre.fret);
+    ctx.fillStyle = t.accent;
+    roundRect(ctx, bx1 - 10, by - 10, bx2 - bx1 + 20, 20, 10);
+    ctx.fill();
+  }
+
+  // 손가락 점
+  for (let s = 0; s < 6; s++) {
+    const fret = frets[s];
+    if (fret <= 0) continue;
+    if (barre && fret === barre.fret && s >= barre.from && s <= barre.to) continue;
+    const dx = xOf(s), dy = yOfFret(fret);
+    ctx.fillStyle = t.dot;
+    ctx.beginPath(); ctx.arc(dx, dy, 11, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = t.card; ctx.lineWidth = 1.5; ctx.stroke();
+    const fg = fingers && fingers[s];
+    if (fg && fg !== 'x' && fg !== 'B' && fg !== '0') {
+      ctx.fillStyle = t.dotText;
+      ctx.font = 'bold 14px "Noto Sans KR", sans-serif';
+      ctx.fillText(fg, dx, dy + 5);
+    }
+  }
+
+  // 음 이름
+  ctx.font = 'bold 13px "Noto Sans KR", sans-serif';
+  for (let s = 0; s < 6; s++) {
+    const fret = frets[s];
+    const lx = xOf(s);
+    const ly = gridBottom + 22;
+    if (fret === -1) {
+      ctx.fillStyle = t.muted;
+      ctx.fillText('·', lx, ly);
+    } else {
+      ctx.fillStyle = t.ink;
+      ctx.fillText(fretNoteAt(s, fret), lx, ly);
+    }
+  }
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+/* ── 모달 제어 ─────────────────────────────────────────── */
+let lastImageDataUrl = '';
+let lastFileName = 'chord.png';
+
+function openSaveModal(voicing) {
+  const canvas = renderCardImage(voicing, currentChordSymbol, currentShapeChordSymbol, state.capo);
+  const dataUrl = canvas.toDataURL('image/png');
+  lastImageDataUrl = dataUrl;
+  const safeChord = currentChordSymbol.replace(/[^\w가-힣]/g, '');
+  const safeShape = voicing.name.replace(/[^\w가-힣]/g, '');
+  lastFileName = `${safeChord}_${safeShape}.png`;
+  document.getElementById('saveModalImg').src = dataUrl;
+  document.getElementById('saveModalTitle').textContent = `${currentChordSymbol} · ${voicing.name}`;
+  document.getElementById('saveModal').hidden = false;
+}
+
+function closeSaveModal() {
+  document.getElementById('saveModal').hidden = true;
+}
+
+function downloadImage() {
+  const a = document.createElement('a');
+  a.href = lastImageDataUrl;
+  a.download = lastFileName;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
+document.getElementById('chordGrid').addEventListener('click', (e) => {
+  const card = e.target.closest('.card');
+  if (!card) return;
+  const idx = parseInt(card.dataset.idx, 10);
+  if (isNaN(idx) || !currentVoicings[idx]) return;
+  openSaveModal(currentVoicings[idx]);
+});
+document.getElementById('chordGrid').addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const card = e.target.closest('.card');
+  if (!card) return;
+  e.preventDefault();
+  const idx = parseInt(card.dataset.idx, 10);
+  if (isNaN(idx) || !currentVoicings[idx]) return;
+  openSaveModal(currentVoicings[idx]);
+});
+
+document.getElementById('saveModal').addEventListener('click', (e) => {
+  if (e.target.dataset && e.target.dataset.close !== undefined) closeSaveModal();
+});
+document.getElementById('saveModalDownload').addEventListener('click', downloadImage);
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !document.getElementById('saveModal').hidden) closeSaveModal();
+});
+
+function renderAll() {
+  renderControls();
+  renderResult();
+}
+
+/* ── 테마 토글 ──────────────────────────────────────────── */
+function applyTheme(theme) {
+  if (theme === 'light') {
+    document.documentElement.setAttribute('data-theme', 'light');
+    document.getElementById('themeToggle').textContent = '☀️';
+  } else {
+    document.documentElement.removeAttribute('data-theme');
+    document.getElementById('themeToggle').textContent = '🌙';
+  }
+}
+function currentTheme() {
+  return document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+}
+function toggleTheme() {
+  const next = currentTheme() === 'dark' ? 'light' : 'dark';
+  try { localStorage.setItem('chord-atlas-theme', next); } catch (e) {}
+  applyTheme(next);
+  renderAll(); // 다이어그램 SVG는 테마 색을 인라인으로 박으므로 다시 렌더
+}
+(function initTheme() {
+  let saved = null;
+  try { saved = localStorage.getItem('chord-atlas-theme'); } catch (e) {}
+  applyTheme(saved === 'light' ? 'light' : 'dark');
+})();
+document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+
+readUrl();
+renderAll();
+</script>
+</body>
+</html>
